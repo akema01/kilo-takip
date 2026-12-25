@@ -1,9 +1,8 @@
 package com.akema.kilotakip
 
+import androidx.compose.ui.unit.Dp
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -17,12 +16,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -30,14 +28,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -49,11 +43,7 @@ import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.random.Random
 
-val FireColor = Color(0xFFFFA94D)
-private val ConfettiColors = listOf(
-    Color(0xFF7C9BFF), Color(0xFF3DD68C), Color(0xFFFFA94D), Color(0xFFFF6B6B),
-    Color(0xFFFFE066), Color(0xFFC084FC), Color.White,
-)
+private val ConfettiColors = GEMS + Chalk
 
 private class Particle(
     val cx: Float, val cy: Float, val angle: Float, val speed: Float,
@@ -61,11 +51,11 @@ private class Particle(
 )
 
 /**
- * Antrenman bitince patlayan konfeti. weekly = haftanın 4. antrenmanı: art arda havai fişek patlamaları ve kupa.
+ * Antrenman bitince yeni kristal yuvasına düşer ve konfeti patlar. weekly = haftanın 4. antrenmanı: art arda havai fişekler.
  * Dokununca ya da animasyon bitince kapanır.
  */
 @Composable
-fun Celebration(weekly: Boolean, title: String, subtitle: String, onDone: () -> Unit) {
+fun Celebration(week: List<Int>, weekly: Boolean, title: String, subtitle: String, onDone: () -> Unit) {
     val progress = remember { Animatable(0f) }
     val pop = remember { Animatable(0.3f) }
     LaunchedEffect(Unit) {
@@ -99,7 +89,7 @@ fun Celebration(weekly: Boolean, title: String, subtitle: String, onDone: () -> 
     Box(
         Modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.6f * fade))
+            .background(Bg.copy(alpha = 0.88f * fade))
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onDone() },
         contentAlignment = Alignment.Center,
     ) {
@@ -121,7 +111,8 @@ fun Celebration(weekly: Boolean, title: String, subtitle: String, onDone: () -> 
                         strokeWidth = p.radius.dp.toPx() * 0.5f,
                     )
                 }
-                drawCircle(p.color.copy(alpha = alpha), p.radius.dp.toPx() * (1f - t * 0.5f), Offset(x, y))
+                val side = p.radius.dp.toPx() * 1.6f
+                drawRect(p.color.copy(alpha = alpha), Offset(x - side / 2, y - side / 2), Size(side, side))
             }
         }
         Column(
@@ -132,131 +123,46 @@ fun Celebration(weekly: Boolean, title: String, subtitle: String, onDone: () -> 
                 alpha = fade
             },
         ) {
-            Text(if (weekly) "🏆" else "💪", fontSize = if (weekly) 96.sp else 80.sp)
-            Text(title, color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            Row(verticalAlignment = Alignment.Bottom) {
+                Sprite(if (weekly) R.drawable.hero_crown else R.drawable.hero, 4.dp, Modifier.graphicsLayer { translationY = -abs(sin(t0 * 16f)) * 28.dp.toPx() })
+                Spacer(Modifier.width(24.dp))
+                Sprite(if (weekly) R.drawable.boss_down else R.drawable.boss, 4.dp, Modifier.graphicsLayer { if (!weekly) translationX = sin(t0 * 60f) * 4.dp.toPx() * (1f - t0) })
+            }
+            Spacer(Modifier.height(28.dp))
+            Trail(week, Modifier.fillMaxWidth(0.88f).height(72.dp))
+            Spacer(Modifier.height(20.dp))
+            Text(title, color = Chalk, fontFamily = Display, fontSize = 36.sp, textAlign = TextAlign.Center)
             Spacer(Modifier.height(6.dp))
             Text(subtitle, color = Color.White.copy(alpha = 0.85f), fontSize = 16.sp, textAlign = TextAlign.Center)
         }
     }
 }
 
-/** Seri kartındaki titreyen alev ve yükselen kıvılcımlar; seri yoksa sönük durur. */
+/** Seriyle renk değiştiren, iki kareyle titreyen piksel alev ve yükselen kıvılcımlar; seri yoksa sönük durur. */
 @Composable
-fun Flame(active: Boolean, modifier: Modifier = Modifier) {
-    val inf = rememberInfiniteTransition(label = "flame")
-    val scale by inf.animateFloat(0.9f, 1.14f, infiniteRepeatable(tween(420), RepeatMode.Reverse), label = "scale")
-    val tilt by inf.animateFloat(-7f, 7f, infiniteRepeatable(tween(650), RepeatMode.Reverse), label = "tilt")
-    val rise by inf.animateFloat(0f, 1f, infiniteRepeatable(tween(1700, easing = LinearEasing)), label = "rise")
-    Box(modifier.size(72.dp), contentAlignment = Alignment.Center) {
-        if (active) {
-            Canvas(Modifier.fillMaxSize()) {
-                drawCircle(
-                    Brush.radialGradient(listOf(FireColor.copy(alpha = 0.45f * scale), Color.Transparent)),
-                    radius = size.minDimension / 2,
-                    center = center,
-                )
-                repeat(8) { i ->
-                    val p = (rise + i / 8f) % 1f
-                    val x = size.width * (0.3f + 0.4f * ((i * 37) % 10) / 10f) + sin(p * 2f * PI.toFloat() + i) * 4.dp.toPx()
-                    val y = size.height * (0.85f - p * 0.85f)
-                    drawCircle(
-                        if (i % 2 == 0) FireColor.copy(alpha = 1f - p) else Color(0xFFFFE066).copy(alpha = 1f - p),
-                        (2.5f * (1f - p) + 1f).dp.toPx(),
-                        Offset(x, y),
-                    )
-                }
-            }
+fun Flame(streak: Int, modifier: Modifier = Modifier, pixel: Dp = 3.dp) {
+    val level = flameOf(streak)
+    val frames = level.frames.map { pix(it) }
+    val rise by rememberInfiniteTransition(label = "flame")
+        .animateFloat(0f, 1f, infiniteRepeatable(tween(1800, easing = LinearEasing)), label = "rise")
+    Canvas(modifier.size(pixel * 16, pixel * 18)) {
+        val s = pixel.toPx()
+        if (streak > 0) repeat(6) { i ->
+            val p = (rise + i / 6f) % 1f
+            val x = (2 + (i * 5) % 12) * s
+            val y = ((1f - p) * 14).toInt() * s
+            drawRect((if (i % 2 == 0) level.outer else level.inner).copy(alpha = 1f - p), Offset(x, y), Size(s, s))
         }
-        Text(
-            "🔥",
-            fontSize = 38.sp,
-            modifier = Modifier.graphicsLayer {
-                if (active) {
-                    scaleX = scale
-                    scaleY = scale
-                    rotationZ = tilt
-                } else {
-                    alpha = 0.35f
-                }
-                transformOrigin = TransformOrigin(0.5f, 1f)
-            },
-        )
+        pixels(frames[if (streak > 0) (rise * 8).toInt() % 2 else 0], 2 * s, 3 * s, s)
     }
 }
 
-/** Başlangıçtan hedefe ne kadar gidildiği (0..1); hedeften uzaklaşıldıysa 0. */
-fun goalProgress(start: Double, current: Double, target: Double): Float {
-    if (abs(start - target) < 0.001) return if (abs(current - target) < 0.05) 1f else 0f
-    return ((start - current) / (start - target)).toFloat().coerceIn(0f, 1f)
-}
+/** Kiloda hedefin 1 kg yakını, belde (atMost) hedefin altı da ulaşılmış sayılır. */
+fun goalReached(current: Double, target: Double, atMost: Boolean): Boolean =
+    if (atMost) current <= target + 0.05 else abs(current - target) <= 1.0
 
-/**
- * Hedef çubuğu: açılışta dolarak gelir, hedefe yaklaştıkça yeşile döner ve nabız gibi atar,
- * hedefe ulaşınca 🎯 zıplar.
- */
-@Composable
-fun GoalBar(label: String, unit: String, start: Double?, current: Double?, target: Double, track: Color, base: Color, done: Color, muted: Color) {
-    Column {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(label, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-            Text(
-                (current?.let { "${fmt(it)} → " } ?: "") + "hedef ${fmt(target)} $unit",
-                color = muted,
-                fontSize = 13.sp,
-            )
-        }
-        Spacer(Modifier.height(8.dp))
-        if (current == null) {
-            Text("Ölçü girince hedef takibi başlar", color = muted, fontSize = 13.sp)
-        } else {
-            GoalProgress(unit, start, current, target, track, base, done, muted)
-        }
-    }
-}
-
-@Composable
-private fun GoalProgress(unit: String, start: Double?, current: Double, target: Double, track: Color, base: Color, done: Color, muted: Color) {
-    Column {
-        val prog = goalProgress(start ?: current, current, target)
-        val fill = remember { Animatable(0f) }
-        LaunchedEffect(prog) { fill.animateTo(prog, tween(1400, easing = FastOutSlowInEasing)) }
-        val reached = prog >= 1f
-        val close = prog >= 0.75f
-        val inf = rememberInfiniteTransition(label = "goal")
-        val pulse by inf.animateFloat(0.45f, 1f, infiniteRepeatable(tween(650), RepeatMode.Reverse), label = "pulse")
-        val bounce by inf.animateFloat(0f, -8f, infiniteRepeatable(tween(380), RepeatMode.Reverse), label = "bounce")
-        val color = lerp(base, done, fill.value)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier
-                    .weight(1f)
-                    .height(14.dp)
-                    .clip(RoundedCornerShape(7.dp))
-                    .background(track)
-            ) {
-                Box(
-                    Modifier
-                        .fillMaxWidth(fill.value)
-                        .fillMaxHeight()
-                        .clip(RoundedCornerShape(7.dp))
-                        .background(color.copy(alpha = if (close && !reached) pulse else 1f))
-                )
-            }
-            if (reached) {
-                Text("🎯", fontSize = 22.sp, modifier = Modifier.graphicsLayer { translationY = bounce.dp.toPx() })
-            }
-        }
-        Spacer(Modifier.height(6.dp))
-        val left = abs(current - target)
-        Text(
-            when {
-                reached -> "Hedefe ulaştın! 🎯"
-                close -> "Hedefe ${fmt(left)} $unit kaldı, az kaldı! 🔥"
-                else -> "%${(prog * 100).toInt()} · ${fmt(left)} $unit kaldı"
-            },
-            color = if (close) done else muted,
-            fontSize = 13.sp,
-            fontWeight = if (close) FontWeight.SemiBold else FontWeight.Normal,
-        )
-    }
+/** Hedefe kalan mesafe, yönüyle. */
+fun goalNote(current: Double, target: Double, unit: String, atMost: Boolean): String = when {
+    goalReached(current, target, atMost) -> "Hedefe ulaştın"
+    else -> "${fmt(abs(current - target))} $unit " + if (atMost) "incelmelisin" else if (current < target) "almalısın" else "vermelisin"
 }

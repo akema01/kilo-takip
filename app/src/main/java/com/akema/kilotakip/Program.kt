@@ -1,6 +1,6 @@
 package com.akema.kilotakip
 
-/** Set ve tekrar sayıları programın parçası, uygulamada değişmez; sadece kilo girilir. */
+/** Set ve tekrar sayıları programın önerisi, uygulamada değişmez; yapılan kilo ve tekrar ayrıca kaydedilir. */
 data class Exercise(
     val name: String,
     val sets: Int,
@@ -11,17 +11,42 @@ data class Exercise(
     val label: String
         get() = listOfNotNull("$sets set × $reps tekrar", note, if (superset) "Süper set" else null)
             .joinToString(" · ")
+
+    val repLow: Int get() = reps.substringBefore('-').toInt()
+    val repHigh: Int get() = reps.substringAfter('-').toInt()
+
+    /** Set bittiğinde yapılabilecek tekrar sayısının hedefi: RIR1 = 1, Failure = 0. */
+    val rir: IntRange get() = (if ("Failure" in note) 0 else 1)..(if ("RIR1" in note) 1 else 0)
 }
 
 /** Haftanın gününe bağlı değil; hafta içinde herhangi bir gün yapılabilir. */
-data class Workout(val name: String, val focus: String, val exercises: List<Exercise>)
+data class Workout(val name: String, val focus: String, val exercises: List<Exercise>) {
+    val letter: String get() = name.takeLast(1)
+}
 
 const val WEEKLY_TARGET = 4
 
-// Uygulama 172 cm, spor yapan bir erkek için: BMI ~24 ve bel/boy oranı ~0.47 varsayılan hedefler.
+/** Kilo düğmelerinin ve "kiloyu artır" önerisinin adımı. */
+const val STEP = 2.5
+
+/** Kardiyonun atlanan hareketler arasındaki adı. */
+const val CARDIO = "Kardiyo"
+
+/** Boy girilene kadar kullanılan değer. */
 const val HEIGHT_CM = 172.0
-const val GOAL_WEIGHT = 72.0
-const val GOAL_WAIST = 80.0
+
+// Ağırlık çalışan, fit bir erkek için yaklaşık hedefler: BMI 24 ve bel/boy oranı 0.47 (170 cm → 69 kg, 80 cm).
+const val IDEAL_BMI = 24.0
+const val IDEAL_WAIST_RATIO = 0.47
+
+/** Haftalık set sayımı için kas grupları; her hareket tek gruba yazılır. */
+val MUSCLES = listOf(
+    "Göğüs" to setOf("Plate Loaded Chest Press", "Smith Machine Low Incline Press", "Chest Fly Machine"),
+    "Sırt" to setOf("Lat Pulldown", "Plate Loaded Wide Grip Row", "Cable Row"),
+    "Omuz" to setOf("Shoulder Press Machine", "Lateral Raise", "Cable Rear Delt Fly"),
+    "Ön kol" to setOf("Incline Dumbbell Curl", "Cable Curl", "Hammer Curl", "Reverse Barbell Curl"),
+    "Arka kol" to setOf("Triceps Pushdown", "Overhead Rope Extension"),
+)
 
 val PROGRAM = listOf(
     Workout(

@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/w_bg"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="10dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical">
+
+        <ImageView
+            android:id="@+id/w_flame"
+            android:layout_width="32dp"
+            android:layout_height="40dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/flame2_0" />
+
+        <ImageView
+            android:id="@+id/w_streak"
+            android:layout_width="wrap_content"
+            android:layout_height="38dp"
+            android:adjustViewBounds="true"
+            android:layout_marginStart="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/w_prev_streak" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:text="antrenman seri"
+                android:textColor="#FBF1DC"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/w_week"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:text="Bu hafta 0/4"
+                android:textColor="#C9BEDD"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/w_start"
+            android:layout_width="wrap_content"
+            android:layout_height="46dp"
+            android:adjustViewBounds="true"
+            android:background="@drawable/w_btn_a"
+            android:paddingHorizontal="12dp"
+            android:paddingTop="9dp"
+            android:paddingBottom="13dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/w_prev_start" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/w_bar"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="8dp"
+        android:layout_weight="1"
+        android:scaleType="fitCenter"
+        android:src="@drawable/w_preview_trail" />
+
+    <TextView
+        android:id="@+id/w_next"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:text="Göğüs · Omuz · Arka kol"
+        android:textColor="#C9BEDD"
+        android:textSize="13sp" />
+</LinearLayout>

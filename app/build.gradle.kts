@@ -46,6 +46,19 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            all {
+                it.systemProperty("robolectric.graphicsMode", "NATIVE")
+                it.systemProperty("roborazzi.test.record", "true")
+                // Türkçe Windows'ta Robolectric "windows"u "wındows"a çevirip kütüphanesini bulamıyor.
+                it.jvmArgs("-Duser.language=en", "-Duser.country=US")
+                it.maxHeapSize = "1536m"
+                it.maxParallelForks = 2
+            }
+        }
+    }
     buildFeatures {
         compose = true
     }
@@ -60,4 +73,13 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-core")
+
+    testImplementation("junit:junit:4.13.2")
+    // Android'in org.json'ı birim testlerinde boş gelir; gerçek uygulaması gerekir.
+    testImplementation("org.json:json:20240303")
+    testImplementation("org.robolectric:robolectric:4.13")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.20.0")
+    testImplementation(platform("androidx.compose:compose-bom:2024.06.00"))
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
 }
