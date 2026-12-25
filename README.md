@@ -1,4 +1,4 @@
-# Antreman Takip
+# MAKİNA
 
 Haftalık antrenman programı için kişisel, süresiz kilo/tekrar takip uygulaması (Android, Kotlin + Jetpack Compose).
 

@@ -97,7 +97,7 @@ fun HomeScreen(
         containerColor = Color.Transparent,
         topBar = {
             TopAppBar(
-                title = { Text("Antreman Takip", fontFamily = Display, fontSize = 24.sp) },
+                title = { Text("MAKİNA", fontFamily = Display, fontSize = 24.sp) },
                 actions = {
                     Box {
                         IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, "Menü") }
@@ -107,7 +107,7 @@ fun HomeScreen(
                                 DropdownMenuItem(text = { Text(text) }, onClick = { menu = false; action() })
                             entry("Widget'ı ana ekrana ekle") {
                                 if (!pinWidget(context)) {
-                                    Toast.makeText(context, "Ana ekranda boş yere basılı tut → Widget'lar → Antreman Takip", Toast.LENGTH_LONG).show()
+                                    Toast.makeText(context, "Ana ekranda boş yere basılı tut → Widget'lar → MAKİNA", Toast.LENGTH_LONG).show()
                                 }
                             }
                             entry("Yedek dosyası kaydet") { saveFile.launch("antreman-yedek-${LocalDate.now()}.json") }
